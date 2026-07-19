@@ -102,64 +102,63 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  // Light "paper" theme — cream/ink side of the anonLLM brand.
   const CSS = `
     * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
     .backdrop {
       position: fixed; inset: 0;
-      background: rgba(19, 19, 18, 0.7);
+      background: rgba(21, 21, 21, 0.45);
       display: flex; align-items: center; justify-content: center;
       padding: 24px;
     }
     .panel {
-      background: #1B1B1B;
-      background-image:
-        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-      background-size: 28px 28px;
-      border: 1px dashed rgba(255, 255, 255, 0.28);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+      background: #F7F5EF;
+      border: 1px dashed rgba(21, 21, 21, 0.35);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
       width: min(620px, 94vw);
       max-height: 88vh;
       overflow-y: auto;
-      color: #EFECE3;
+      color: #151515;
       font-family: "anonLLM Grotesk", system-ui, sans-serif;
     }
     .head {
       display: flex; align-items: center; gap: 9px;
       padding: 11px 14px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.28);
-      background: #151515;
+      border-bottom: 1px dashed rgba(21, 21, 21, 0.35);
+      background: #EFECE3;
       font-family: "anonLLM Mono", ui-monospace, monospace;
       font-size: 10px; letter-spacing: 0.16em;
-      color: rgba(239, 236, 227, 0.55);
+      color: rgba(21, 21, 21, 0.55);
     }
     .tdots { display: inline-flex; gap: 5px; }
-    .tdots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(239,236,227,.22); }
+    .tdots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(21,21,21,.18); }
     .head-title { flex: 1; }
     .x {
       background: none; border: none; cursor: pointer;
-      color: rgba(239, 236, 227, 0.55); font-size: 13px; line-height: 1;
+      color: rgba(21, 21, 21, 0.55); font-size: 13px; line-height: 1;
     }
-    .x:hover { color: #FF2D55; }
+    .x:hover { color: #E0284B; }
     .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
     .headline { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-    .headline .num { color: #FF2D55; }
-    .sub { font-size: 13px; color: rgba(239, 236, 227, 0.55); margin-top: -6px; }
+    .headline .num { color: #E0284B; }
+    .sub { font-size: 13px; color: rgba(21, 21, 21, 0.55); margin-top: -6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       font-family: "anonLLM Mono", ui-monospace, monospace;
-      font-size: 10px; color: #EFECE3;
-      border: 1px dashed rgba(255, 255, 255, 0.28);
+      font-size: 10px; color: #151515;
+      background: #FFFFFF;
+      border: 1px dashed rgba(21, 21, 21, 0.35);
       padding: 3px 7px;
     }
-    .chip b { color: #BBFF00; font-weight: 700; }
-    .box { border: 1px dashed rgba(255, 255, 255, 0.28); background: rgba(32,32,32,.72); }
+    .chip b { color: #0A8A94; font-weight: 700; }
+    .box { border: 1px dashed rgba(21, 21, 21, 0.35); background: #FFFFFF; }
     .box-label {
       font-family: "anonLLM Mono", ui-monospace, monospace;
       font-size: 9.5px; letter-spacing: 0.18em;
-      color: rgba(239, 236, 227, 0.55);
+      color: rgba(21, 21, 21, 0.55);
       padding: 7px 12px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.28);
+      border-bottom: 1px dashed rgba(21, 21, 21, 0.35);
+      background: #EFECE3;
     }
     .box-text {
       padding: 10px 12px;
@@ -167,41 +166,42 @@
       font-size: 13px; line-height: 1.7;
       max-height: 170px; overflow-y: auto;
       white-space: pre-wrap; word-break: break-word;
+      color: #151515;
     }
     .box-text::-webkit-scrollbar { width: 8px; }
-    .box-text::-webkit-scrollbar-thumb { background: rgba(239,236,227,.15); }
+    .box-text::-webkit-scrollbar-thumb { background: rgba(21,21,21,.18); }
     mark.hit {
-      background: rgba(0, 240, 255, 0.08);
-      color: #00F0FF;
-      border: 1px solid rgba(0, 240, 255, 0.55);
-      padding: 0 3px; margin: 0 1px;
+      background: rgba(10, 138, 148, 0.09);
+      color: #151515;
+      border-bottom: 1px solid rgba(10, 138, 148, 0.55);
+      padding: 0 2px;
     }
-    .tok { color: #00F0FF; font-weight: 700; }
+    .tok { color: #0A8A94; font-weight: 700; }
     .btns { display: flex; gap: 8px; }
     .primary {
       flex: 1.4;
-      background: #00F0FF; color: #00201F; border: none;
+      background: #151515; color: #EFECE3; border: none;
       font-family: "anonLLM Mono", ui-monospace, monospace;
       font-weight: 700; font-size: 11.5px; letter-spacing: 0.18em;
       padding: 14px 10px; cursor: pointer;
     }
-    .primary:hover { filter: brightness(1.1); }
+    .primary:hover { background: #000000; }
     .ghost {
       flex: 1;
-      background: none; border: 1px dashed rgba(255, 255, 255, 0.28);
-      color: rgba(239, 236, 227, 0.55);
+      background: #FFFFFF; border: 1px dashed rgba(21, 21, 21, 0.35);
+      color: rgba(21, 21, 21, 0.6);
       font-family: "anonLLM Mono", ui-monospace, monospace;
       font-size: 10px; letter-spacing: 0.14em;
       padding: 14px 10px; cursor: pointer;
     }
-    .ghost:hover { color: #00F0FF; border-color: rgba(0, 240, 255, 0.5); }
+    .ghost:hover { color: #0A8A94; border-color: rgba(10, 138, 148, 0.6); }
     .micro {
       font-family: "anonLLM Mono", ui-monospace, monospace;
       font-size: 9px; letter-spacing: 0.14em;
-      color: rgba(239, 236, 227, 0.45);
+      color: rgba(21, 21, 21, 0.45);
       text-align: center;
     }
-    .micro b { color: rgba(239, 236, 227, 0.7); font-weight: 400; }
+    .micro b { color: rgba(21, 21, 21, 0.7); font-weight: 400; }
   `;
 
   // Static skeleton — contains no user data; user text is inserted via
