@@ -24,6 +24,14 @@ No `host_permissions`, no `activeTab`, no `scripting`, no network permission of 
 - **Show what the model sees** — toggle between highlights and the redacted view
 - **Custom terms** — add project codenames, client names, internal IDs; stored in Chrome sync storage, matched case-insensitively
 
+## v2: the paste guard (this branch)
+
+On chatgpt.com, chat.openai.com, claude.ai, and gemini.google.com — and **only** there — v2 intercepts your paste into the prompt box. If the text contains identifiers, a modal stops it *before it reaches the page*: your paste with everything highlighted, the redacted version the model would get instead, and three choices — **paste redacted**, paste original, or cancel. Clean pastes pass through untouched; nothing else on the page is read.
+
+This is the one feature that needs host permissions (those four sites, no others). Everything else — and the zero-network guarantee — is unchanged: the scan still runs entirely in your browser.
+
+![paste guard](docs/guard.png)
+
 ## What it detects
 
 | Rule | Example | Token |

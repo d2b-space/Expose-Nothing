@@ -4,8 +4,15 @@
 # network-capable API shows up in src/.
 fail=0
 
-if grep -n 'http\|host_permissions' manifest.json; then
-  echo "FAIL: manifest.json mentions http/host_permissions"
+# v2: the four declared AI-site content-script matches are the ONLY http
+# mentions allowed in the manifest. Anything else (or any host_permissions
+# key) fails the audit.
+if grep -n 'http' manifest.json | grep -vE 'https://(chatgpt\.com|chat\.openai\.com|claude\.ai|gemini\.google\.com)/\*'; then
+  echo "FAIL: manifest.json mentions an unexpected http URL"
+  fail=1
+fi
+if grep -n 'host_permissions' manifest.json; then
+  echo "FAIL: manifest.json declares host_permissions"
   fail=1
 fi
 
