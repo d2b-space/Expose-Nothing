@@ -30,6 +30,8 @@ On chatgpt.com, chat.openai.com, claude.ai, and gemini.google.com — and **only
 
 This is the one feature that needs host permissions (those four sites, no others). Everything else — and the zero-network guarantee — is unchanged: the scan still runs entirely in your browser.
 
+![paste guard](docs/guard.png)
+
 ## What it detects
 
 | Rule | Example | Token |
