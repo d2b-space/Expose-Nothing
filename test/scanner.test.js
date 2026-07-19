@@ -18,6 +18,15 @@ test("sample text detects exactly the expected identifiers", () => {
   assert.equal(r.found, 6);
 });
 
+test("site hero sample matches the handoff acceptance counts", () => {
+  const r = scan(
+    "Summarize the claim for Sarah Chen (sarah@acme-legal.com), " +
+      "IBAN DE89 3704 0044 0532 0130 00, matter DE-4471-882."
+  );
+  assert.deepEqual(r.counts, { NAME: 1, EMAIL: 1, IBAN: 1, CASEID: 1 });
+  assert.equal(r.found, 4);
+});
+
 test("Luhn-valid card is detected as CARD", () => {
   const r = scan("charged to 4111 1111 1111 1111 yesterday");
   assert.equal(r.counts.CARD, 1);

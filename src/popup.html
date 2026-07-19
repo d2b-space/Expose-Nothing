@@ -13,29 +13,38 @@
   </header>
 
   <main id="mainView">
-    <div class="editor">
-      <textarea id="input" spellcheck="false"
-        placeholder="Paste text here — it never leaves this window."></textarea>
-      <div id="marked" class="marked hidden" title="Double-click to edit"></div>
-      <button id="editBtn" class="edit-chip hidden">EDIT</button>
-    </div>
-
-    <button id="scanBtn" class="primary">SCAN &amp; STRIP</button>
-
-    <div id="result" class="result hidden">
-      <div id="resultLine" class="result-line"></div>
-      <div id="chips" class="chips"></div>
-      <div class="actions">
-        <button id="copyBtn" class="primary small">COPY REDACTED</button>
-        <button id="toggleBtn" class="ghost small">SHOW WHAT THE MODEL SEES</button>
+    <section class="panel">
+      <div class="panel-head">
+        <span class="tdots"><i></i><i></i><i></i></span>
+        <span class="panel-label">YOUR TEXT</span>
+        <button id="editBtn" class="edit-chip hidden">EDIT</button>
       </div>
+      <div class="editor">
+        <textarea id="input" spellcheck="false"
+          placeholder="Paste text here — it never leaves this window."></textarea>
+        <div id="marked" class="marked hidden" title="Double-click to edit"></div>
+      </div>
+    </section>
+
+    <div class="scan-row">
+      <div class="count-cell"><span id="countNum">0</span><span id="countLabel">IDENTIFIERS FOUND</span></div>
+      <button id="scanBtn" class="primary">SCAN &amp; STRIP</button>
     </div>
+
+    <div id="chips" class="chips"></div>
+
+    <section class="panel">
+      <div class="panel-head"><span class="panel-label">WHAT THE MODEL SEES</span></div>
+      <div id="model" class="model-box"><span class="placeholder">—</span></div>
+    </section>
+
+    <button id="copyBtn" class="primary block" disabled>COPY REDACTED</button>
   </main>
 
   <section id="settingsView" class="hidden">
     <div class="settings-head">
       <button id="backBtn" class="ghost small">← BACK</button>
-      <span class="settings-title">CUSTOM TERMS</span>
+      <span class="panel-label">CUSTOM TERMS</span>
     </div>
     <p class="hint">Project codenames, client names, internal IDs — matched exactly, case-insensitive. Stored only in your browser's sync storage.</p>
     <div class="add-row">
@@ -46,9 +55,9 @@
   </section>
 
   <footer class="foot">
-    Runs 100% in your browser — nothing is sent<br />
-    <strong>anonLLM</strong> — privacy infrastructure for teams →
-    <a id="siteLink" href="https://d2b.space/anonllm?utm_source=extension">d2b.space/anonllm</a>
+    <div class="foot-line">RUNS 100% IN YOUR BROWSER — NOTHING IS SENT.</div>
+    <div><strong>anonLLM</strong> — privacy infrastructure for teams →
+    <a id="siteLink" href="https://d2b.space/anonllm?utm_source=extension">d2b.space/anonllm</a></div>
   </footer>
 
   <script type="module" src="popup.js"></script>

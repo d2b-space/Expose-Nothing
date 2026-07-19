@@ -1,9 +1,9 @@
 import { scan } from "./scanner.js";
 
+// Same sample as the d2b.space/anonllm hero scanner — the funnel feels continuous.
 const DEMO =
-  "Hi team — customer Sarah Chen (sarah.chen@example.com, +49 151 2345678) " +
-  "reported a double charge on card 4111 1111 1111 1111. Please refund to " +
-  "IBAN DE89 3704 0044 0532 0130 00 and update case HR-4821 before Monday.";
+  "Summarize the claim for Sarah Chen (sarah@acme-legal.com), " +
+  "IBAN DE89 3704 0044 0532 0130 00, matter DE-4471-882.";
 
 const TOKENS = {
   CUSTOM: "[CUSTOM]", EMAIL: "[EMAIL]", IBAN: "[IBAN]", CARD: "[CARD]",
@@ -14,8 +14,8 @@ const CHIP_ORDER = ["CUSTOM", "EMAIL", "IBAN", "CARD", "PHONE", "CASEID", "VATID
 const $ = (id) => document.getElementById(id);
 const els = {
   input: $("input"), marked: $("marked"), editBtn: $("editBtn"), scanBtn: $("scanBtn"),
-  result: $("result"), resultLine: $("resultLine"), chips: $("chips"),
-  copyBtn: $("copyBtn"), toggleBtn: $("toggleBtn"),
+  countNum: $("countNum"), countLabel: $("countLabel"), chips: $("chips"),
+  model: $("model"), copyBtn: $("copyBtn"),
   mainView: $("mainView"), settingsView: $("settingsView"), settingsBtn: $("settingsBtn"),
   backBtn: $("backBtn"), termInput: $("termInput"), addTermBtn: $("addTermBtn"),
   termList: $("termList"), siteLink: $("siteLink"),
@@ -24,9 +24,8 @@ const els = {
 const hasChrome = typeof chrome !== "undefined" && !!chrome.storage;
 
 let customTerms = [];
-let last = null;       // last scan result
-let lastText = "";     // text that was scanned
-let showingRedacted = false;
+let last = null;
+let lastText = "";
 
 init();
 
@@ -52,7 +51,7 @@ async function init() {
     if (chrome.action) chrome.action.setBadgeText({ text: "" });
     runScan();
   } else {
-    // Empty state: demo sample + "try me" pulse — instant aha.
+    // Empty state: the site's demo sample + "try me" pulse.
     els.input.value = DEMO;
     els.scanBtn.classList.add("pulse");
   }
@@ -60,14 +59,10 @@ async function init() {
 
 function bindEvents() {
   els.scanBtn.addEventListener("click", runScan);
-  els.input.addEventListener("input", () => {
-    els.scanBtn.classList.remove("pulse");
-    clearResult();
-  });
+  els.input.addEventListener("input", resetResult);
   els.editBtn.addEventListener("click", backToEdit);
   els.marked.addEventListener("dblclick", backToEdit);
   els.copyBtn.addEventListener("click", copyRedacted);
-  els.toggleBtn.addEventListener("click", toggleView);
   els.settingsBtn.addEventListener("click", () => switchView(true));
   els.backBtn.addEventListener("click", () => switchView(false));
   els.addTermBtn.addEventListener("click", addTerm);
@@ -75,52 +70,73 @@ function bindEvents() {
     if (e.key === "Enter") addTerm();
   });
   els.siteLink.addEventListener("click", (e) => {
-    if (!hasChrome || !chrome.tabs) return; // plain link outside the extension
+    if (!hasChrome || !chrome.tabs) return;
     e.preventDefault();
     chrome.tabs.create({ url: els.siteLink.href });
   });
 }
 
-/* ── scanning ──────────────────────────────────────── */
+/* ── scanning ─────────────────────────────────────── */
 
 function runScan() {
   els.scanBtn.classList.remove("pulse");
   lastText = els.input.value;
   last = scan(lastText, undefined, customTerms);
-  showingRedacted = false;
 
-  renderBox();
+  renderMarked();
   els.input.classList.add("hidden");
   els.marked.classList.remove("hidden");
   els.editBtn.classList.remove("hidden");
 
-  els.resultLine.textContent =
-    last.found === 0
-      ? "No identifiers found — looks clean"
-      : `${last.found} identifier${last.found === 1 ? "" : "s"} found`;
-  els.resultLine.classList.toggle("clean", last.found === 0);
+  els.countNum.textContent = String(last.found);
+  els.countLabel.textContent =
+    last.found === 1 ? "IDENTIFIER FOUND" : "IDENTIFIERS FOUND";
   renderChips(last.counts);
-  els.toggleBtn.textContent = "SHOW WHAT THE MODEL SEES";
+  renderModel();
+  els.copyBtn.disabled = false;
   els.copyBtn.textContent = "COPY REDACTED";
-  els.result.classList.remove("hidden");
 }
 
-/** Render highlights (or redacted tokens) from hit offsets — never innerHTML raw text. */
-function renderBox() {
+/** Highlights from hit offsets — never innerHTML raw text. */
+function renderMarked() {
   els.marked.replaceChildren();
   let pos = 0;
   for (const h of last.hits) {
     if (h.start > pos) {
       els.marked.append(document.createTextNode(lastText.slice(pos, h.start)));
     }
-    const el = document.createElement(showingRedacted ? "span" : "mark");
-    el.className = showingRedacted ? "tok" : "hit";
-    el.textContent = showingRedacted ? h.tok : lastText.slice(h.start, h.end);
-    el.title = h.tok;
-    els.marked.append(el);
+    const m = document.createElement("mark");
+    m.className = "hit";
+    m.textContent = lastText.slice(h.start, h.end);
+    m.title = h.tok;
+    els.marked.append(m);
     pos = h.end;
   }
   els.marked.append(document.createTextNode(lastText.slice(pos)));
+}
+
+/** "What the model sees" — tokens where the identifiers were. */
+function renderModel() {
+  els.model.replaceChildren();
+  if (!lastText) {
+    const p = document.createElement("span");
+    p.className = "placeholder";
+    p.textContent = "—";
+    els.model.append(p);
+    return;
+  }
+  let pos = 0;
+  for (const h of last.hits) {
+    if (h.start > pos) {
+      els.model.append(document.createTextNode(lastText.slice(pos, h.start)));
+    }
+    const t = document.createElement("span");
+    t.className = "tok";
+    t.textContent = h.tok;
+    els.model.append(t);
+    pos = h.end;
+  }
+  els.model.append(document.createTextNode(lastText.slice(pos)));
 }
 
 function renderChips(counts) {
@@ -129,29 +145,35 @@ function renderChips(counts) {
     if (!counts[id]) continue;
     const chip = document.createElement("span");
     chip.className = "chip" + (id === "NAME" ? " maybe" : "");
-    chip.textContent = `${counts[id]}× ${TOKENS[id]}`;
+    const b = document.createElement("b");
+    b.textContent = `${counts[id]}×`;
+    chip.append(b, document.createTextNode(" " + TOKENS[id]));
     if (id === "NAME") chip.title = "Possible name — loose match by design";
     els.chips.append(chip);
   }
 }
 
-function toggleView() {
-  if (!last) return;
-  showingRedacted = !showingRedacted;
-  renderBox();
-  els.toggleBtn.textContent = showingRedacted ? "SHOW ORIGINAL" : "SHOW WHAT THE MODEL SEES";
-}
-
-function clearResult() {
+function resetResult() {
+  els.scanBtn.classList.remove("pulse");
   last = null;
-  els.result.classList.add("hidden");
+  lastText = "";
   els.marked.classList.add("hidden");
   els.editBtn.classList.add("hidden");
   els.input.classList.remove("hidden");
+  els.countNum.textContent = "0";
+  els.countLabel.textContent = "IDENTIFIERS FOUND";
+  els.chips.replaceChildren();
+  els.model.replaceChildren();
+  const p = document.createElement("span");
+  p.className = "placeholder";
+  p.textContent = "—";
+  els.model.append(p);
+  els.copyBtn.disabled = true;
+  els.copyBtn.textContent = "COPY REDACTED";
 }
 
 function backToEdit() {
-  clearResult();
+  resetResult();
   els.input.focus();
 }
 
@@ -171,7 +193,7 @@ async function copyRedacted() {
   setTimeout(() => (els.copyBtn.textContent = "COPY REDACTED"), 1400);
 }
 
-/* ── settings / custom terms ───────────────────────── */
+/* ── settings / custom terms ──────────────────────── */
 
 function switchView(showSettings) {
   els.mainView.classList.toggle("hidden", showSettings);
