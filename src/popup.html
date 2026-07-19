@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>anonLLM PII Scanner</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="bar">
+    <span class="dot"></span>
+    <span class="bar-title">anonLLM · PII SCANNER · LOCAL ONLY</span>
+    <button id="settingsBtn" class="icon-btn" title="Custom terms" aria-label="Custom terms">⚙</button>
+  </header>
+
+  <main id="mainView">
+    <div class="editor">
+      <textarea id="input" spellcheck="false"
+        placeholder="Paste text here — it never leaves this window."></textarea>
+      <div id="marked" class="marked hidden" title="Double-click to edit"></div>
+      <button id="editBtn" class="edit-chip hidden">EDIT</button>
+    </div>
+
+    <button id="scanBtn" class="primary">SCAN &amp; STRIP</button>
+
+    <div id="result" class="result hidden">
+      <div id="resultLine" class="result-line"></div>
+      <div id="chips" class="chips"></div>
+      <div class="actions">
+        <button id="copyBtn" class="primary small">COPY REDACTED</button>
+        <button id="toggleBtn" class="ghost small">SHOW WHAT THE MODEL SEES</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="settingsView" class="hidden">
+    <div class="settings-head">
+      <button id="backBtn" class="ghost small">← BACK</button>
+      <span class="settings-title">CUSTOM TERMS</span>
+    </div>
+    <p class="hint">Project codenames, client names, internal IDs — matched exactly, case-insensitive. Stored only in your browser's sync storage.</p>
+    <div class="add-row">
+      <input id="termInput" type="text" placeholder="e.g. Project Aurora" />
+      <button id="addTermBtn" class="primary small">ADD</button>
+    </div>
+    <ul id="termList" class="term-list"></ul>
+  </section>
+
+  <footer class="foot">
+    Runs 100% in your browser — nothing is sent<br />
+    <strong>anonLLM</strong> — privacy infrastructure for teams →
+    <a id="siteLink" href="https://d2b.space/anonllm?utm_source=extension">d2b.space/anonllm</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
