@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "anonLLM PII Scanner",
   "short_name": "PII Scanner",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Scan text for personal data before you paste it into any AI. 100% local — no network permission, nothing leaves your browser.",
   "permissions": ["contextMenus", "storage"],
   "action": {

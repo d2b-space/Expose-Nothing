@@ -27,6 +27,21 @@ test("site hero sample matches the handoff acceptance counts", () => {
   assert.equal(r.found, 4);
 });
 
+test("phone coverage: intl, NANP shape, national with context words", () => {
+  assert.equal(scan("+49 151 2345678 direct").counts.PHONE, 1);
+  assert.equal(scan("Call me at (555) 123-4567 today.").counts.PHONE, 1);
+  assert.equal(scan("Front desk: 555-123-4567").counts.PHONE, 1);
+  assert.equal(scan("Tel.: 030 693 20 21").counts.PHONE, 1);
+  assert.equal(scan("Handy: 0151 23456789").counts.PHONE, 1);
+  // same national number with NO phone context stays quiet (Presidio-style gate)
+  assert.equal(scan("order 0151 23456789 confirmed").counts.PHONE, undefined);
+});
+
+test("IBAN mod-97: valid detected, checksum-invalid not flagged as IBAN", () => {
+  assert.equal(scan("Konto: DE89 3704 0044 0532 0130 00").counts.IBAN, 1);
+  assert.equal(scan("Konto: DE89 3704 0044 0532 0130 01").counts.IBAN, undefined);
+});
+
 test("Luhn-valid card is detected as CARD", () => {
   const r = scan("charged to 4111 1111 1111 1111 yesterday");
   assert.equal(r.counts.CARD, 1);
